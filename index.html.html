@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Merry Christmas 2026 &amp; Happy New Year 2027</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500;1,700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            emeraldDeep: '#07241a',
+            emeraldMid: '#0e3b2c',
+            emeraldRich: '#14533d',
+            goldWarm: '#d4af37',
+            goldLight: '#f3e5ab',
+            goldDark: '#9e7c1c',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: radial-gradient(circle at top center, #14533d 0%, #092b1f 52%, #04140e 100%);
+      color: #ffffff;
+    }
+
+    /* Decorative snow & sparkle canvas overlay — strictly non-blocking */
+    #effects-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* 3D Envelope styling */
+    .envelope-stage {
+      perspective: 1200px;
+    }
+
+    .envelope-flap {
+      transform-origin: top center;
+      transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      backface-visibility: hidden;
+    }
+
+    .envelope-open .envelope-flap {
+      transform: rotateX(180deg);
+    }
+
+    .envelope-open #wax-seal-btn {
+      opacity: 0;
+      transform: scale(0.75);
+      pointer-events: none;
+    }
+
+    /* Card reveal transition */
+    .card-panel {
+      opacity: 0;
+      transform: translateY(28px) scale(0.96);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .card-panel.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Shimmering gold text */
+    .gold-shimmer {
+      background: linear-gradient(90deg, #d4af37, #fdf2c6, #d4af37, #f3e5ab);
+      background-size: 250% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 4.5s linear infinite;
+    }
+
+    @keyframes shimmer {
+      to {
+        background-position: 250% center;
+      }
+    }
+
+    /* Gentle floating for closed envelope */
+    @keyframes floatEnvelope {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-6px);
+      }
+    }
+
+    .animate-float {
+      animation: floatEnvelope 3.8s ease-in-out infinite;
+    }
+
+    /* Subtle pulse for the golden wax seal */
+    @keyframes sealPulse {
+      0%, 100% {
+        box-shadow: 0 10px 28px rgba(212, 175, 55, 0.4), 0 0 0 0 rgba(243, 229, 171, 0.45);
+      }
+      50% {
+        box-shadow: 0 14px 36px rgba(212, 175, 55, 0.6), 0 0 0 12px rgba(243, 229, 171, 0);
+      }
+    }
+
+    .seal-pulse {
+      animation: sealPulse 2.6s ease-in-out infinite;
+    }
+
+    /* Twinkling indicator dot */
+    @keyframes twinkle {
+      0%, 100% {
+        opacity: 0.35;
+        transform: scale(0.85);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.2);
+      }
+    }
+
+    .dot-twinkle {
+      animation: twinkle 2.8s ease-in-out infinite;
+    }
+
+    /* Owner-only button strictly hidden by default */
+    #share-btn {
+      display: none;
+    }
+  </style>
+</head>
+<body class="antialiased flex flex-col items-center justify-center relative selection:bg-goldWarm/30 selection:text-goldLight">
+
+  <!-- Background Snow & Sparkles Canvas (pointer-events: none; z-index: 1) -->
+  <canvas id="effects-canvas"></canvas>
+
+  <!-- Main Interactive Container (higher z-index than canvas) -->
+  <main class="relative z-10 w-full max-w-2xl px-4 py-6 sm:py-10 flex flex-col items-center justify-center min-h-screen">
+
+    <!-- Top Floating Bar: Season Label & Sound Toggle -->
+    <header class="w-full flex items-center justify-between mb-6 px-1">
+      <div class="flex items-center gap-2 text-[11px] sm:text-xs tracking-[0.22em] uppercase text-goldLight/90 font-medium">
+        <span class="inline-block w-2 h-2 rounded-full bg-goldWarm dot-twinkle"></span>
+        <span>Season's Greetings</span>
+      </div>
+
+      <button
+        id="sound-toggle"
+        type="button"
+        aria-label="Nyalakan atau matikan musik lonceng"
+        class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-goldWarm/40 backdrop-blur-md text-xs sm:text-sm font-medium text-goldLight transition-all active:scale-95 shadow-lg cursor-pointer"
+      >
+        <svg id="sound-icon-off" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+        </svg>
+        <svg id="sound-icon-on" class="w-4 h-4 shrink-0 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+        </svg>
+        <span id="sound-label">Musik: Mati</span>
+      </button>
+    </header>
+
+    <!-- STATE 1: Closed Festive Envelope (NO sender name on outside) -->
+    <section id="envelope-section" class="w-full flex flex-col items-center justify-center my-auto transition-opacity duration-500">
+      <div class="text-center mb-6 sm:mb-8">
+        <p class="text-goldLight/85 text-xs sm:text-sm uppercase tracking-[0.25em] mb-2">
+          Sebuah Kartu Spesial Untukmu
+        </p>
+        <h1 class="font-serif text-3xl sm:text-4xl font-bold gold-shimmer leading-snug">
+          Natal 2026 &amp; Tahun Baru 2027
+        </h1>
+      </div>
+
+      <!-- Clickable / Tappable Envelope Container -->
+      <div
+        id="envelope-trigger"
+        class="envelope-stage relative w-full max-w-md aspect-[16/11] mx-auto animate-float cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-goldWarm/60 rounded-2xl"
+        role="button"
+        tabindex="0"
+        aria-label="Ketuk amplop untuk membuka kartu ucapan"
+      >
+        <!-- Envelope Body: Rich Dark Emerald & Gold -->
+        <div class="relative w-full h-full rounded-2xl bg-gradient-to-br from-[#124e39] via-emeraldMid to-emeraldDeep border-2 border-goldWarm/60 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.7)] overflow-hidden flex items-center justify-center">
+          <!-- Inner decorative gold border -->
+          <div class="absolute inset-3 rounded-xl border border-goldWarm/30 pointer-events-none"></div>
+
+          <!-- Corner Star Accents -->
+          <svg class="absolute top-3.5 left-3.5 w-6 h-6 text-goldWarm/55 pointer-events-none" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2l2.2 6.8h7.1l-5.7 4.2 2.2 6.8L12 15.6 6.2 19.8l2.2-6.8-5.7-4.2h7.1z" />
+          </svg>
+          <svg class="absolute bottom-3.5 right-3.5 w-5 h-5 text-goldWarm/45 pointer-events-none" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2l2.2 6.8h7.1l-5.7 4.2 2.2 6.8L12 15.6 6.2 19.8l2.2-6.8-5.7-4.2h7.1z" />
+          </svg>
+
+          <!-- Golden Crossed Ribbons -->
+          <div class="absolute inset-y-0 left-1/2 -translate-x-1/2 w-5 bg-gradient-to-r from-goldDark via-goldLight to-goldDark opacity-85 z-10 pointer-events-none"></div>
+          <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 h-5 bg-gradient-to-b from-goldDark via-goldLight to-goldDark opacity-85 z-10 pointer-events-none"></div>
+
+          <!-- Top Envelope Flap -->
+          <div
+            class="envelope-flap absolute top-0 left-0 right-0 h-[56%] bg-gradient-to-b from-[#176148] to-emeraldMid border-b border-goldWarm/40 z-20 pointer-events-none"
+            style="clip-path: polygon(0 0, 50% 100%, 100% 0);"
+          ></div>
+
+          <!-- Center Golden Wax Seal Button -->
+          <div
+            id="wax-seal-btn"
+            class="relative z-30 seal-pulse flex flex-col items-center justify-center w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-[#faf0c8] via-goldWarm to-goldDark border-4 border-white/40 transition-all duration-300 hover:scale-105 active:scale-95"
+          >
+            <svg class="w-8 h-8 sm:w-9 sm:h-9 text-emeraldDeep mb-0.5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2L9.4 9.1H2l5.9 4.4-2.2 7.1L12 16.3l6.3 4.3-2.2-7.1 5.9-4.4h-7.4L12 2z" />
+            </svg>
+            <span class="font-serif font-bold text-xs sm:text-sm tracking-wide text-emeraldDeep">
+              Buka
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <p class="mt-6 text-goldLight/80 text-xs sm:text-sm text-center tracking-wide">
+        Ketuk amplop untuk membuka ✨
+      </p>
+    </section>
+
+    <!-- STATE 2: Opened Unified Greeting Card (NO tabs) -->
+    <section id="card-section" class="card-panel hidden w-full my-auto">
+      <article class="relative w-full rounded-3xl bg-white/10 backdrop-blur-xl border border-goldWarm/45 shadow-[0_25px_70px_-15px_rgba(0,0,0,0.75)] overflow-hidden p-6 sm:p-10 text-center">
+        <!-- Decorative Gold Corner Frames -->
+        <div class="absolute top-0 left-0 w-20 h-20 border-t-2 border-l-2 border-goldWarm/45 rounded-tl-3xl pointer-events-none"></div>
+        <div class="absolute top-0 right-0 w-20 h-20 border-t-2 border-r-2 border-goldWarm/45 rounded-tr-3xl pointer-events-none"></div>
+        <div class="absolute bottom-0 left-0 w-20 h-20 border-b-2 border-l-2 border-goldWarm/45 rounded-bl-3xl pointer-events-none"></div>
+        <div class="absolute bottom-0 right-0 w-20 h-20 border-b-2 border-r-2 border-goldWarm/45 rounded-br-3xl pointer-events-none"></div>
+
+        <!-- Top Festive Emblem (Christmas Tree + Star) -->
+        <div class="flex justify-center mb-4">
+          <div class="w-16 h-16 rounded-full bg-gradient-to-br from-goldLight/25 to-goldWarm/10 border border-goldWarm/50 flex items-center justify-center shadow-inner">
+            <svg class="w-9 h-9 text-goldLight" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2L6.5 10h2.8L4.5 17h4.8v4h5.4v-4h4.8l-4.8-7h2.8L12 2z" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Eyebrow Subtitle -->
+        <p class="text-goldLight uppercase tracking-[0.24em] text-[11px] sm:text-xs font-semibold mb-2">
+          Damai Natal &amp; Harapan Baru
+        </p>
+
+        <!-- Unified Title -->
+        <h2 class="font-serif text-3xl sm:text-5xl font-bold gold-shimmer leading-tight mb-5">
+          Merry Christmas 2026 &amp; Happy New Year 2027
+        </h2>
+
+        <!-- Gold Divider -->
+        <div class="flex items-center justify-center gap-3 my-5">
+          <span class="h-px w-12 sm:w-20 bg-gradient-to-r from-transparent to-goldWarm/75"></span>
+          <span class="text-goldWarm text-sm">✦</span>
+          <span class="h-px w-12 sm:w-20 bg-gradient-to-l from-transparent to-goldWarm/75"></span>
+        </div>
+
+        <!-- Warm Bilingual Message -->
+        <div class="max-w-lg mx-auto space-y-4 text-white/95 text-sm sm:text-base leading-relaxed font-light">
+          <p>
+            Di musim yang penuh sukacita ini, semoga kehangatan dan damai Natal senantiasa memenuhi hatimu serta keluarga tercinta. Terima kasih atas segala kebaikan, tawa, dan kenangan indah sepanjang tahun 2026. Semoga tahun 2027 membawa kesehatan, kebahagiaan, kelimpahan berkah, dan harapan baru yang gemilang.
+          </p>
+          <p class="text-goldLight/95 font-serif italic text-base sm:text-lg leading-relaxed">
+            "May the peace, love, and joy of Christmas fill your home, and may the coming New Year 2027 bring you abundant health, success, and endless blessings."
+          </p>
+        </div>
+
+        <!-- Signature -->
+        <div class="mt-8 pt-6 border-t border-white/15">
+          <p class="text-xs sm:text-sm uppercase tracking-[0.18em] text-goldLight/85 mb-2">
+            Dari Kami yang Turut Bersuka Cita,
+          </p>
+          <p class="font-serif italic text-3xl sm:text-4xl font-bold gold-shimmer tracking-wide drop-shadow-sm">
+            Rahmat &amp; Dian
+          </p>
+        </div>
+
+        <!-- Bottom Action Bar -->
+        <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <!-- Owner-only Share Button (Hidden by default via CSS display: none) -->
+          <button
+            id="share-btn"
+            type="button"
+            class="w-full sm:w-auto items-center justify-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-goldWarm to-[#ebd071] text-emeraldDeep font-semibold text-sm shadow-lg hover:brightness-110 active:scale-95 transition-all cursor-pointer"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span>Bagikan Kartu (Salin Link)</span>
+          </button>
+
+          <!-- Centered Replay / Close Envelope Button -->
+          <button
+            id="close-card-btn"
+            type="button"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-white font-medium text-sm transition-all active:scale-95 cursor-pointer"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Tutup Amplop</span>
+          </button>
+        </div>
+      </article>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-emeraldDeep/95 border border-goldWarm/60 text-goldLight text-sm font-medium shadow-2xl backdrop-blur-md flex items-center gap-2 opacity-0 pointer-events-none translate-y-4 transition-all duration-300"
+  >
+    <svg class="w-4 h-4 text-goldWarm shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toast-text">Link kartu berhasil disalin!</span>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // =====================================================================
+      // 1. Background Canvas: Gentle Falling Snow & Golden Sparkles
+      // =====================================================================
+      const canvas = document.getElementById('effects-canvas');
+      const ctx = canvas ? canvas.getContext('2d') : null;
+      let particles = [];
+
+      function resizeCanvas() {
+        if (!canvas) return;
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+
+      function initParticles() {
+        if (!canvas) return;
+        const count = window.innerWidth < 640 ? 45 : 80;
+        particles = [];
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            radius: Math.random() * 2.4 + 0.9,
+            speedY: Math.random() * 0.75 + 0.35,
+            speedX: (Math.random() - 0.5) * 0.35,
+            opacity: Math.random() * 0.55 + 0.25,
+            twinklePhase: Math.random() * Math.PI * 2,
+            twinkleSpeed: Math.random() * 0.03 + 0.015,
+            isGold: i % 3 === 0,
+          });
+        }
+      }
+
+      function animateParticles() {
+        if (!canvas || !ctx) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.y += p.speedY;
+          p.x += p.speedX + Math.sin(p.twinklePhase * 0.5) * 0.15;
+          p.twinklePhase += p.twinkleSpeed;
+
+          if (p.y > canvas.height + 8) {
+            p.y = -8;
+            p.x = Math.random() * canvas.width;
+          }
+          if (p.x > canvas.width + 8) p.x = -8;
+          if (p.x < -8) p.x = canvas.width + 8;
+
+          const alpha = p.isGold
+            ? p.opacity * (0.45 + 0.55 * Math.sin(p.twinklePhase))
+            : p.opacity;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fillStyle = p.isGold
+            ? `rgba(243, 229, 171, ${alpha})`
+            : `rgba(255, 255, 255, ${alpha})`;
+          ctx.fill();
+        }
+
+        requestAnimationFrame(animateParticles);
+      }
+
+      resizeCanvas();
+      initParticles();
+      animateParticles();
+
+      window.addEventListener('resize', () => {
+        resizeCanvas();
+        initParticles();
+      });
+
+      // =====================================================================
+      // 2. Soft Festive Chime Audio (Web Audio API — no external files)
+      // =====================================================================
+      const soundToggle = document.getElementById('sound-toggle');
+      const soundIconOff = document.getElementById('sound-icon-off');
+      const soundIconOn = document.getElementById('sound-icon-on');
+      const soundLabel = document.getElementById('sound-label');
+
+      let audioCtx = null;
+      let soundEnabled = false;
+      let chimeInterval = null;
+
+      // Gentle pentatonic bell notes (Hz)
+      const chimeNotes = [523.25, 659.25, 783.99, 987.77, 1046.5];
+      let noteIndex = 0;
+
+      function playChimeNote() {
+        if (!soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return;
+            audioCtx = new AudioContextClass();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(chimeNotes[noteIndex % chimeNotes.length], now);
+          noteIndex++;
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.06, now + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.8);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 1.9);
+        } catch (err) {
+          // Silently ignore audio errors on restricted browsers
+        }
+      }
+
+      if (soundToggle) {
+        soundToggle.addEventListener('click', () => {
+          soundEnabled = !soundEnabled;
+          if (soundEnabled) {
+            if (soundIconOff) soundIconOff.classList.add('hidden');
+            if (soundIconOn) soundIconOn.classList.remove('hidden');
+            if (soundLabel) soundLabel.textContent = 'Musik: Nyala';
+            playChimeNote();
+            chimeInterval = setInterval(playChimeNote, 2200);
+          } else {
+            if (soundIconOff) soundIconOff.classList.remove('hidden');
+            if (soundIconOn) soundIconOn.classList.add('hidden');
+            if (soundLabel) soundLabel.textContent = 'Musik: Mati';
+            if (chimeInterval) {
+              clearInterval(chimeInterval);
+              chimeInterval = null;
+            }
+          }
+        });
+      }
+
+      // =====================================================================
+      // 3. Envelope Open / Close Interaction
+      // =====================================================================
+      const envelopeSection = document.getElementById('envelope-section');
+      const envelopeTrigger = document.getElementById('envelope-trigger');
+      const cardSection = document.getElementById('card-section');
+      const closeCardBtn = document.getElementById('close-card-btn');
+      let isAnimating = false;
+
+      function openEnvelope() {
+        if (isAnimating || !envelopeTrigger || !envelopeSection || !cardSection) return;
+        isAnimating = true;
+
+        // Stop floating and open the flap
+        envelopeTrigger.classList.remove('animate-float');
+        envelopeTrigger.classList.add('envelope-open');
+
+        // Play a gentle note if sound is enabled
+        if (soundEnabled) playChimeNote();
+
+        // Fade out envelope and reveal greeting card smoothly
+        setTimeout(() => {
+          envelopeSection.classList.add('opacity-0');
+        }, 420);
+
+        setTimeout(() => {
+          envelopeSection.classList.add('hidden');
+          cardSection.classList.remove('hidden');
+
+          // Force reflow so transition plays reliably
+          void cardSection.offsetWidth;
+          cardSection.classList.add('is-visible');
+          isAnimating = false;
+        }, 820);
+      }
+
+      function closeEnvelope() {
+        if (isAnimating || !envelopeTrigger || !envelopeSection || !cardSection) return;
+        isAnimating = true;
+
+        cardSection.classList.remove('is-visible');
+
+        setTimeout(() => {
+          cardSection.classList.add('hidden');
+          envelopeTrigger.classList.remove('envelope-open');
+          envelopeSection.classList.remove('hidden');
+
+          // Force reflow before fading back in
+          void envelopeSection.offsetWidth;
+          envelopeSection.classList.remove('opacity-0');
+          envelopeTrigger.classList.add('animate-float');
+          isAnimating = false;
+        }, 550);
+      }
+
+      if (envelopeTrigger) {
+        envelopeTrigger.addEventListener('click', openEnvelope);
+        envelopeTrigger.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openEnvelope();
+          }
+        });
+      }
+
+      if (closeCardBtn) {
+        closeCardBtn.addEventListener('click', closeEnvelope);
+      }
+
+      // =====================================================================
+      // 4. Owner-Only Share Button & Toast Notification
+      // =====================================================================
+      const shareBtn = document.getElementById('share-btn');
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toast-text');
+      let toastTimer = null;
+
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (shareBtn && params.get('owner') === 'true') {
+          shareBtn.style.display = 'inline-flex';
+        }
+      } catch (err) {
+        // Keep hidden if URLSearchParams fails
+      }
+
+      function showToast(message) {
+        if (!toast || !toastText) return;
+        toastText.textContent = message;
+        toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+        }, 2800);
+      }
+
+      if (shareBtn) {
+        shareBtn.addEventListener('click', () => {
+          const cleanUrl = window.location.origin + window.location.pathname;
+          try {
+            const tempInput = document.createElement('input');
+            tempInput.value = cleanUrl;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            tempInput.setSelectionRange(0, 99999);
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('Link kartu berhasil disalin!');
+          } catch (err) {
+            showToast('Gagal menyalin link secara otomatis.');
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>
